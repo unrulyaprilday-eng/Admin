@@ -262,6 +262,20 @@ $axure.loadDocument({
             "children": []
           },
           {
+            "id": "skin_management",
+            "pageName": "皮肤管理",
+            "type": "Wireframe",
+            "url": "皮肤管理.html",
+            "children": []
+          },
+          {
+            "id": "installation_package_management",
+            "pageName": "包管理",
+            "type": "Wireframe",
+            "url": "包管理.html",
+            "children": []
+          },
+          {
             "id": "log_management",
             "pageName": "日志管理",
             "type": "Wireframe",

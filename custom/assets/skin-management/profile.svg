@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 240" width="160" height="240">
+  <rect width="160" height="240" rx="8" fill="#101a2b"/>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#f1f7ff">
+    <text x="10" y="23" font-size="11" font-weight="bold">个人中心</text>
+    <circle cx="143" cy="19" r="5" fill="#36557b"/>
+    <rect x="10" y="33" width="140" height="35" rx="6" fill="#1b2b40"/>
+    <circle cx="27" cy="50" r="10" fill="#255181"/>
+    <circle cx="27" cy="47" r="3" fill="#b8f4e3"/>
+    <path d="M21 55c0-5 12-5 12 0" fill="#b8f4e3"/>
+    <text x="43" y="48" font-size="8" font-weight="bold">玩家 10238</text>
+    <text x="43" y="59" font-size="7" fill="#afc2d8">VIP 1</text>
+    <rect x="10" y="74" width="140" height="56" rx="6" fill="#255181"/>
+    <text x="19" y="89" font-size="7" fill="#a7d3f5">可用余额</text>
+    <text x="19" y="105" font-size="14" font-weight="bold">1,280.00</text>
+    <rect x="94" y="105" width="22" height="15" rx="4" fill="#62e8c6"/>
+    <rect x="120" y="105" width="22" height="15" rx="4" fill="#1b2b40"/>
+    <text x="98" y="115" font-size="6" fill="#142535">充值</text>
+    <text x="124" y="115" font-size="6">提款</text>
+    <rect x="10" y="136" width="140" height="69" rx="6" fill="#1b2b40"/>
+    <text x="19" y="151" font-size="8" font-weight="bold">账户服务</text>
+    <path d="M19 171h122m-122 13h122" stroke="#334961"/>
+    <g font-size="7">
+      <text x="20" y="166">交易记录</text><text x="20" y="179">VIP 权益</text><text x="20" y="192">账户安全</text>
+      <text x="135" y="166">›</text><text x="135" y="179">›</text><text x="135" y="192">›</text>
+    </g>
+    <path d="M10 215h140" stroke="#334961"/>
+    <g font-size="7" text-anchor="middle">
+      <text x="32" y="229" fill="#afc2d8">首页</text><text x="80" y="229" fill="#afc2d8">活动</text><text x="128" y="229" fill="#62e8c6">我的</text>
+    </g>
+  </g>
+</svg>

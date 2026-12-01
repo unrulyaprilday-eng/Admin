@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>包管理</title>
+    <link rel="stylesheet" href="resources/css/axure_rp_page.css" />
+    <link rel="stylesheet" href="data/styles.css" />
+    <link rel="stylesheet" href="files/包管理/styles.css" />
+    <link rel="stylesheet" href="custom/css/installation-packages.css" />
+    <script src="resources/scripts/jquery-3.7.1.min.js"></script>
+    <script src="resources/scripts/axure/axQuery.js"></script>
+    <script src="resources/scripts/axure/globals.js"></script>
+    <script src="resources/scripts/axutils.js"></script>
+    <script src="resources/scripts/axure/annotation.js"></script>
+    <script src="resources/scripts/axure/axQuery.std.js"></script>
+    <script src="resources/scripts/axure/doc.js"></script>
+    <script src="resources/scripts/messagecenter.js"></script>
+    <script src="resources/scripts/axure/events.js"></script>
+    <script src="resources/scripts/axure/recording.js"></script>
+    <script src="resources/scripts/axure/action.js"></script>
+    <script src="resources/scripts/axure/expr.js"></script>
+    <script src="resources/scripts/axure/geometry.js"></script>
+    <script src="resources/scripts/axure/flyout.js"></script>
+    <script src="resources/scripts/axure/model.js"></script>
+    <script src="resources/scripts/axure/repeater.js"></script>
+    <script src="resources/scripts/axure/sto.js"></script>
+    <script src="resources/scripts/axure/utils.temp.js"></script>
+    <script src="resources/scripts/axure/variables.js"></script>
+    <script src="resources/scripts/axure/drag.js"></script>
+    <script src="resources/scripts/axure/move.js"></script>
+    <script src="resources/scripts/axure/visibility.js"></script>
+    <script src="resources/scripts/axure/style.js"></script>
+    <script src="resources/scripts/axure/adaptive.js"></script>
+    <script src="resources/scripts/axure/tree.js"></script>
+    <script src="resources/scripts/axure/init.temp.js"></script>
+    <script src="resources/scripts/axure/legacy.js"></script>
+    <script src="resources/scripts/axure/viewer.js"></script>
+    <script src="resources/scripts/axure/math.js"></script>
+    <script src="resources/scripts/axure/jquery.nicescroll.min.js"></script>
+    <script src="data/document.js"></script>
+    <script src="files/包管理/data.js"></script>
+    <script>
+      $axure.utils.getTransparentGifPath = function() { return 'resources/images/transparent.gif'; };
+      $axure.utils.getOtherPath = function() { return 'resources/Other.html'; };
+      $axure.utils.getReloadPath = function() { return 'resources/reload.html'; };
+    </script>
+  </head>
+  <body data-axure-page-id="installation_package_management">
+    <div id="base">
+      <main class="ap-page" id="ap-app">
+        <section class="ap-panel" aria-labelledby="ap-title">
+          <header class="ap-heading">
+            <div>
+              <p class="ap-muted">平台设置 / 包管理</p>
+              <h1 id="ap-title">包管理</h1>
+              <p class="ap-description">维护 B 端可用的母包、发布版本和最低兼容版本。</p>
+            </div>
+            <button class="ap-btn ap-primary" type="button" data-ap-action="create" id="ap-add" disabled>新增包</button>
+          </header>
+          <form class="ap-filters" id="ap-filters">
+            <label>包名称 / ID<input name="keyword" type="search" maxlength="50" placeholder="输入包名称或 ID" /></label>
+            <label>平台<select name="platform"><option value="">全部平台</option><option>Android</option><option>iOS</option><option>PWA</option></select></label>
+            <label>状态<select name="status"><option value="">全部状态</option><option value="published">已发布</option><option value="draft">未发布</option></select></label>
+            <div class="ap-actions"><button class="ap-btn ap-primary" type="submit">查询</button><button class="ap-btn" type="reset">重置</button></div>
+          </form>
+          <p class="ap-notice" id="ap-storage-error" role="alert" hidden></p>
+          <div class="ap-table-wrap">
+            <table class="ap-table" aria-label="母包列表">
+              <thead><tr><th scope="col">包名称 / ID</th><th scope="col">类型 / 平台</th><th scope="col">当前发布版本</th><th scope="col">最低兼容版本</th><th scope="col">发布状态</th><th scope="col">更新时间</th><th scope="col">操作</th></tr></thead>
+              <tbody id="ap-package-rows"><tr><td class="ap-empty" colspan="7">正在加载母包列表…</td></tr></tbody>
+            </table>
+          </div>
+          <footer class="ap-table-footer"><span id="ap-count"></span><div class="ap-actions"><button class="ap-btn ap-small" type="button" data-ap-action="previous" id="ap-previous" disabled>上一页</button><button class="ap-btn ap-small" type="button" data-ap-action="next" id="ap-next" disabled>下一页</button></div></footer>
+          <p class="ap-feedback" id="ap-feedback" role="status" hidden></p>
+          <noscript><p class="ap-notice">启用 JavaScript 后可查看和编辑母包及版本。</p></noscript>
+        </section>
+
+        <dialog class="ap-dialog" id="ap-dialog" aria-labelledby="ap-dialog-title">
+          <header class="ap-dialog-header">
+            <div><h2 id="ap-dialog-title">包管理</h2><p class="ap-muted" id="ap-dialog-meta"></p></div>
+            <button class="ap-close" type="button" data-ap-action="close" aria-label="关闭">×</button>
+          </header>
+          <p class="ap-notice ap-dialog-error" id="ap-dialog-error" role="alert" hidden></p>
+          <form id="ap-package-form" class="ap-dialog-panel" data-ap-panel="package" hidden novalidate>
+            <div class="ap-dialog-content">
+              <div class="ap-form-grid">
+                <label class="ap-wide">包名称 <span class="ap-required">*</span><input name="name" required maxlength="50" placeholder="例如：Android 原生通用包" /></label>
+                <label id="ap-category-field">类型 / 平台 <span class="ap-required">*</span>
+                  <select name="category"><option value="android-native">原生包 / Android</option><option value="android-fast">极速包 / Android</option><option value="ios-native">原生包 / iOS</option><option value="pwa">快捷入口 / PWA</option></select>
+                </label>
+              </div>
+              <p class="ap-help">B 端未单独设置 APP 展示名称时，将使用此包名称。</p>
+            </div>
+            <footer class="ap-dialog-footer"><button class="ap-btn" type="button" data-ap-action="close">取消</button><button class="ap-btn ap-primary" type="submit">保存</button></footer>
+          </form>
+          <section class="ap-dialog-panel" data-ap-panel="versions" hidden>
+            <div class="ap-dialog-content">
+              <div class="ap-version-heading"><p class="ap-help">B 端使用当前发布版本，已发布的历史版本保留。</p><button class="ap-btn ap-primary" type="button" data-ap-action="new-version">新增版本</button></div>
+              <div class="ap-table-wrap">
+                <table class="ap-table ap-version-table" aria-label="版本列表">
+                  <thead><tr><th scope="col">版本 / Build</th><th scope="col">安装文件</th><th scope="col">更新说明</th><th scope="col">状态</th><th scope="col">发布时间</th><th scope="col">操作</th></tr></thead>
+                  <tbody id="ap-version-rows"><tr><td class="ap-empty" colspan="6">暂无版本</td></tr></tbody>
+                </table>
+              </div>
+              <p class="ap-feedback" id="ap-version-feedback" role="status" hidden></p>
+            </div>
+            <footer class="ap-dialog-footer"><button class="ap-btn" type="button" data-ap-action="close">关闭</button></footer>
+          </section>
+          <form id="ap-version-form" class="ap-dialog-panel" data-ap-panel="version" hidden novalidate>
+            <div class="ap-dialog-content ap-form-grid">
+              <label>版本号 <span class="ap-required">*</span><input name="version" maxlength="26" placeholder="例如：2.5.0" required /></label>
+              <label>Build <span class="ap-required">*</span><input name="build" inputmode="numeric" maxlength="10" placeholder="例如：20500" required /></label>
+              <label class="ap-wide"><span id="ap-file-label">安装文件名称</span><input name="fileName" maxlength="120" placeholder="留空时从地址提取" /></label>
+              <label class="ap-wide"><span id="ap-url-label">安装文件地址</span> <span class="ap-required">*</span><input name="downloadUrl" type="url" maxlength="500" placeholder="https://" required /></label>
+              <label class="ap-wide">更新说明<textarea name="notes" maxlength="500" rows="3" placeholder="说明本版本的主要变更"></textarea></label>
+              <p class="ap-help ap-wide">版本号使用三段数字。发布时，版本号和 Build 都要高于当前发布版本。</p>
+            </div>
+            <footer class="ap-dialog-footer"><button class="ap-btn" type="button" data-ap-action="back-versions">取消</button><button class="ap-btn ap-primary" type="submit">保存草稿</button></footer>
+          </form>
+          <form id="ap-publish-form" class="ap-dialog-panel" data-ap-panel="publish" hidden>
+            <div class="ap-dialog-content">
+              <p class="ap-callout" id="ap-publish-summary"></p>
+              <p class="ap-help" id="ap-publish-minimum"></p>
+            </div>
+            <footer class="ap-dialog-footer"><button class="ap-btn" type="button" data-ap-action="back-versions">取消</button><button class="ap-btn ap-primary" type="submit">确认发布</button></footer>
+          </form>
+          <form id="ap-minimum-form" class="ap-dialog-panel" data-ap-panel="minimum" hidden>
+            <div class="ap-dialog-content">
+              <p class="ap-current" id="ap-minimum-current"></p>
+              <label>最低兼容版本<select name="minimum" id="ap-minimum-select"></select></label>
+              <p class="ap-callout">B 端已有打包版本低于此版本时，首页会弹窗提醒，打包入口会标记为「必须重新打包」。等于或高于此版本的渠道包不受影响。</p>
+              <p class="ap-help">只能选择已发布的版本。发布新版本不会自动调整最低兼容版本。</p>
+            </div>
+            <footer class="ap-dialog-footer"><button class="ap-btn" type="button" data-ap-action="close">取消</button><button class="ap-btn ap-primary" type="submit">保存最低版本</button></footer>
+          </form>
+        </dialog>
+      </main>
+    </div>
+    <script src="custom/js/axure-custom-page-ready.js"></script>
+    <script src="resources/scripts/axure/ios.js"></script>
+    <script src="custom/js/installation-packages.js"></script>
+  </body>
+</html>

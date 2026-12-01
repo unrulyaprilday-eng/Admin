@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "savedAt": "2026-11-20T07:50:37.149Z",
+  "savedAt": "2026-12-01T03:28:01.505Z",
   "source": "data/document.js sitemap.rootNodes",
   "rootNodes": [
     {
@@ -248,6 +248,20 @@
           "pageName": "币种设置",
           "type": "Wireframe",
           "url": "币种设置.html",
+          "children": []
+        },
+        {
+          "id": "skin_management",
+          "pageName": "皮肤管理",
+          "type": "Wireframe",
+          "url": "皮肤管理.html",
+          "children": []
+        },
+        {
+          "id": "installation_package_management",
+          "pageName": "包管理",
+          "type": "Wireframe",
+          "url": "包管理.html",
           "children": []
         },
         {
