@@ -61,14 +61,13 @@
           <form class="ap-filters" id="ap-filters">
             <label>包名称 / ID<input name="keyword" type="search" maxlength="50" placeholder="输入包名称或 ID" /></label>
             <label>平台<select name="platform"><option value="">全部平台</option><option>Android</option><option>iOS</option><option>PWA</option></select></label>
-            <label>状态<select name="status"><option value="">全部状态</option><option value="published">已发布</option><option value="draft">未发布</option></select></label>
             <div class="ap-actions"><button class="ap-btn ap-primary" type="submit">查询</button><button class="ap-btn" type="reset">重置</button></div>
           </form>
           <p class="ap-notice" id="ap-storage-error" role="alert" hidden></p>
           <div class="ap-table-wrap">
             <table class="ap-table" aria-label="母包列表">
-              <thead><tr><th scope="col">包名称 / ID</th><th scope="col">类型 / 平台</th><th scope="col">当前发布版本</th><th scope="col">最低兼容版本</th><th scope="col">发布状态</th><th scope="col">更新时间</th><th scope="col">操作</th></tr></thead>
-              <tbody id="ap-package-rows"><tr><td class="ap-empty" colspan="7">正在加载母包列表…</td></tr></tbody>
+              <thead><tr><th scope="col">包名称 / ID</th><th scope="col">类型 / 平台</th><th scope="col">当前发布版本</th><th scope="col">最低兼容版本</th><th scope="col">更新时间</th><th scope="col">操作</th></tr></thead>
+              <tbody id="ap-package-rows"><tr><td class="ap-empty" colspan="6">正在加载母包列表…</td></tr></tbody>
             </table>
           </div>
           <footer class="ap-table-footer"><span id="ap-count"></span><div class="ap-actions"><button class="ap-btn ap-small" type="button" data-ap-action="previous" id="ap-previous" disabled>上一页</button><button class="ap-btn ap-small" type="button" data-ap-action="next" id="ap-next" disabled>下一页</button></div></footer>

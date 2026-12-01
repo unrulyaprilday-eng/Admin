@@ -168,7 +168,7 @@
       var keyword = (criteria.keyword || '').toLowerCase();
       var found = current.packages.filter(function (pkg) {
         return (!keyword || (pkg.name + ' ' + pkg.id).toLowerCase().includes(keyword)) &&
-          (!criteria.platform || pkg.platform === criteria.platform) && (!criteria.status || pkg.status === criteria.status);
+          (!criteria.platform || pkg.platform === criteria.platform);
       });
       var total = Math.max(1, Math.ceil(found.length / pageSize));
       page = Math.min(page, total);
@@ -180,10 +180,10 @@
         if (requiresChannelPackaging(pkg) && release) actions += link('minimum', '设置最低版本', pkg.id);
         return '<tr><td><strong>' + escape(pkg.name) + '</strong><span class="ap-sub ap-code">' + escape(pkg.id) + '</span></td>' +
           '<td>' + escape(typeLabels[pkg.type] || pkg.type) + '<span class="ap-sub">' + escape(pkg.platform) + '</span></td>' +
-          '<td>' + (release ? '<strong class="ap-code">' + escape(release.version) + '</strong>' : '<span class="ap-muted">尚未发布</span>') + '</td>' +
-          '<td>' + minimum + '</td><td>' + (release ? pill('已发布', ' is-live') : pill('未发布')) + '</td>' +
+          '<td>' + (release ? '<strong class="ap-code">' + escape(release.version) + '</strong>' : '<span class="ap-muted">—</span>') + '</td>' +
+          '<td>' + minimum + '</td>' +
           '<td class="ap-code">' + escape(pkg.updatedAt || '—') + '</td><td><div class="ap-actions">' + actions + '</div></td></tr>';
-      }).join('') || '<tr><td class="ap-empty" colspan="7">没有符合条件的母包，请调整筛选条件。</td></tr>';
+      }).join('') || '<tr><td class="ap-empty" colspan="6">没有符合条件的母包，请调整筛选条件。</td></tr>';
       get('ap-count').textContent = '共 ' + found.length + ' 个包 · 第 ' + page + ' / ' + total + ' 页';
       get('ap-previous').disabled = page === 1;
       get('ap-next').disabled = page === total;
@@ -267,7 +267,7 @@
       get('ap-file-label').textContent = pkg.platform === 'PWA' ? '入口名称' : '安装文件名称';
       get('ap-url-label').textContent = pkg.platform === 'PWA' ? '入口地址' : '安装文件地址';
       var release = published(pkg, pkg.currentVersion);
-      get('ap-version-current').textContent = release ? '当前发布版本：' + release.version : '当前尚未发布版本。';
+      get('ap-version-current').textContent = release ? '当前发布版本：' + release.version : '';
       showVersionForm(pkg, versionForm.elements.version);
     }
     function showVersionForm(pkg, focus) {
