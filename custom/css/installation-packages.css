@@ -52,6 +52,7 @@ body[data-axure-page-id="installation_package_management"] {
   padding: 2px 0; border: 0; background: transparent; color: var(--ap-blue); white-space: nowrap;
 }
 .ap-link:hover { text-decoration: underline; }
+.ap-link.ap-update { font-weight: 600; }
 .ap-table-wrap { overflow: auto; border: 1px solid var(--ap-line); border-radius: 6px; }
 .ap-table { width: 100%; min-width: 860px; border-collapse: collapse; text-align: left; }
 .ap-table :is(th, td) { padding: 9px 12px; vertical-align: middle; text-align: left; }
@@ -60,6 +61,7 @@ body[data-axure-page-id="installation_package_management"] {
 .ap-table tbody tr:hover { background: #fcfdff; }
 .ap-table th:first-child { width: 22%; }
 .ap-table th:last-child { width: 220px; }
+#ap-package-rows .ap-actions { max-width: 180px; gap: 4px 12px; }
 .ap-table .ap-empty { padding: 24px 12px; color: var(--ap-muted); text-align: center; }
 .ap-table .ap-sub { display: block; margin-top: 2px; color: var(--ap-muted); font-size: 12px; }
 .ap-table :is(strong, .ap-break) { overflow-wrap: anywhere; }

@@ -54,7 +54,7 @@
             <div>
               <p class="ap-muted">平台设置 / 包管理</p>
               <h1 id="ap-title">包管理</h1>
-              <p class="ap-description">维护 B 端可用的母包、发布版本和最低兼容版本。</p>
+              <p class="ap-description">在对应包的操作列点击「更新版本」；版本记录可在「版本管理」查看。</p>
             </div>
             <button class="ap-btn ap-primary" type="button" data-ap-action="create" id="ap-add" disabled>新增包</button>
           </header>
@@ -99,7 +99,7 @@
               <div class="ap-version-heading"><p class="ap-help">B 端使用当前发布版本，已发布的历史版本保留。</p><button class="ap-btn ap-primary" type="button" data-ap-action="new-version">新增版本</button></div>
               <div class="ap-table-wrap">
                 <table class="ap-table ap-version-table" aria-label="版本列表">
-                  <thead><tr><th scope="col">版本 / Build</th><th scope="col">安装文件</th><th scope="col">更新说明</th><th scope="col">状态</th><th scope="col">发布时间</th><th scope="col">操作</th></tr></thead>
+                  <thead><tr><th scope="col">版本号</th><th scope="col">安装文件</th><th scope="col">更新说明</th><th scope="col">状态</th><th scope="col">发布时间</th><th scope="col">操作</th></tr></thead>
                   <tbody id="ap-version-rows"><tr><td class="ap-empty" colspan="6">暂无版本</td></tr></tbody>
                 </table>
               </div>
@@ -109,21 +109,25 @@
           </section>
           <form id="ap-version-form" class="ap-dialog-panel" data-ap-panel="version" hidden novalidate>
             <div class="ap-dialog-content ap-form-grid">
+              <p class="ap-current ap-wide" id="ap-version-current"></p>
               <label>版本号 <span class="ap-required">*</span><input name="version" maxlength="26" placeholder="例如：2.5.0" required /></label>
-              <label>Build <span class="ap-required">*</span><input name="build" inputmode="numeric" maxlength="10" placeholder="例如：20500" required /></label>
-              <label class="ap-wide"><span id="ap-file-label">安装文件名称</span><input name="fileName" maxlength="120" placeholder="留空时从地址提取" /></label>
+              <label><span id="ap-file-label">安装文件名称</span><input name="fileName" maxlength="120" placeholder="留空时从地址提取" /></label>
               <label class="ap-wide"><span id="ap-url-label">安装文件地址</span> <span class="ap-required">*</span><input name="downloadUrl" type="url" maxlength="500" placeholder="https://" required /></label>
               <label class="ap-wide">更新说明<textarea name="notes" maxlength="500" rows="3" placeholder="说明本版本的主要变更"></textarea></label>
-              <p class="ap-help ap-wide">版本号使用三段数字。发布时，版本号和 Build 都要高于当前发布版本。</p>
+              <p class="ap-help ap-wide">版本号使用三段数字。发布时，新版本号必须高于当前版本。</p>
             </div>
-            <footer class="ap-dialog-footer"><button class="ap-btn" type="button" data-ap-action="back-versions">取消</button><button class="ap-btn ap-primary" type="submit">保存草稿</button></footer>
+            <footer class="ap-dialog-footer">
+              <button class="ap-btn" type="button" data-ap-action="cancel-version">取消</button>
+              <button class="ap-btn" type="submit">保存草稿</button>
+              <button class="ap-btn ap-primary" type="submit" id="ap-review-release" value="review">继续发布</button>
+            </footer>
           </form>
           <form id="ap-publish-form" class="ap-dialog-panel" data-ap-panel="publish" hidden>
             <div class="ap-dialog-content">
               <p class="ap-callout" id="ap-publish-summary"></p>
               <p class="ap-help" id="ap-publish-minimum"></p>
             </div>
-            <footer class="ap-dialog-footer"><button class="ap-btn" type="button" data-ap-action="back-versions">取消</button><button class="ap-btn ap-primary" type="submit">确认发布</button></footer>
+            <footer class="ap-dialog-footer"><button class="ap-btn" type="button" data-ap-action="cancel-publish" id="ap-cancel-publish">取消</button><button class="ap-btn ap-primary" type="submit">确认发布</button></footer>
           </form>
           <form id="ap-minimum-form" class="ap-dialog-panel" data-ap-panel="minimum" hidden>
             <div class="ap-dialog-content">

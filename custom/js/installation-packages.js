@@ -4,7 +4,6 @@
   // A and B share this catalogue when their static previews run on the same origin.
   var STORAGE_KEY = 'platform.installation-packages.v1';
   var VERSION = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/;
-  var BUILD = /^[1-9]\d{0,9}$/;
   var categories = {
     'android-native': {type: 'native', platform: 'Android'},
     'android-fast': {type: 'fast', platform: 'Android'},
@@ -26,12 +25,12 @@
     var a = left.split('.').map(Number), b = right.split('.').map(Number);
     return (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
   }
-  function needsBuild(pkg) { return pkg.platform === 'Android' && (pkg.type === 'native' || pkg.type === 'fast'); }
+  function requiresChannelPackaging(pkg) { return pkg.platform === 'Android' && (pkg.type === 'native' || pkg.type === 'fast'); }
   function published(pkg, version) {
     return pkg.versions.find(function (item) { return item.version === version && item.status === 'published'; });
   }
   function minimumChoices(pkg) {
-    if (!needsBuild(pkg) || pkg.status !== 'published' || !published(pkg, pkg.currentVersion)) return [];
+    if (!requiresChannelPackaging(pkg) || pkg.status !== 'published' || !published(pkg, pkg.currentVersion)) return [];
     return pkg.versions.filter(function (item) {
       return item.status === 'published' && compareVersions(item.version, pkg.currentVersion) <= 0;
     }).sort(function (a, b) { return compareVersions(b.version, a.version); });
@@ -40,8 +39,8 @@
     var file = url.pathname.split('/').pop();
     try { return decodeURIComponent(file).slice(0, 120); } catch (error) { return file.slice(0, 120); }
   }
-  function seedVersion(version, build, url, at, notes, draft) {
-    return {version: version, build: build, url: url, fileName: fileNameFromUrl(new URL(url)), size: '', status: draft ? 'draft' : 'published', createdAt: at, publishedAt: draft ? '' : at, notes: notes};
+  function seedVersion(version, url, at, notes, draft) {
+    return {version: version, url: url, fileName: fileNameFromUrl(new URL(url)), size: '', status: draft ? 'draft' : 'published', createdAt: at, publishedAt: draft ? '' : at, notes: notes};
   }
   function seedPackage(id, name, category, minimum, versions) {
     var latest = versions[0];
@@ -53,22 +52,22 @@
   function seed() {
     return [
       seedPackage('PK1001', 'Android 原生通用包', 'android-native', '2.4.0', [
-        seedVersion('2.4.0', '20400', 'https://download.play-demo.com/android/2.4.0.apk', '2026-11-01', '更新启动流程和安装兼容性。'),
-        seedVersion('2.3.0', '20300', 'https://download.play-demo.com/android/2.3.0.apk', '2026-10-20', '原生包基础版本。')
+        seedVersion('2.4.0', 'https://download.play-demo.com/android/2.4.0.apk', '2026-11-01', '更新启动流程和安装兼容性。'),
+        seedVersion('2.3.0', 'https://download.play-demo.com/android/2.3.0.apk', '2026-10-20', '原生包基础版本。')
       ]),
       seedPackage('PK1002', 'PWA 快捷入口', 'pwa', '', [
-        seedVersion('1.8.0', '10800', 'https://pwa.play-demo.com/', '2026-11-01', '更新快捷入口展示。'),
-        seedVersion('1.7.0', '10700', 'https://pwa.play-demo.com/v1.7/', '2026-10-18', '快捷入口基础版本。')
+        seedVersion('1.8.0', 'https://pwa.play-demo.com/', '2026-11-01', '更新快捷入口展示。'),
+        seedVersion('1.7.0', 'https://pwa.play-demo.com/v1.7/', '2026-10-18', '快捷入口基础版本。')
       ]),
       seedPackage('PK1003', 'Android 视频推广母包', 'android-native', '2.4.0', [
-        seedVersion('2.4.1', '20401', 'https://download.play-demo.com/tiktok/2.4.1.apk', '2026-11-08', '更新视频推广渠道参数。'),
-        seedVersion('2.4.0', '20400', 'https://download.play-demo.com/tiktok/2.4.0.apk', '2026-11-01', '视频推广历史版本。')
+        seedVersion('2.4.1', 'https://download.play-demo.com/tiktok/2.4.1.apk', '2026-11-08', '更新视频推广渠道参数。'),
+        seedVersion('2.4.0', 'https://download.play-demo.com/tiktok/2.4.0.apk', '2026-11-01', '视频推广历史版本。')
       ]),
       seedPackage('PK1004', 'Android 极速包', 'android-fast', '1.3.0', [
-        seedVersion('1.3.0', '10300', 'https://download.play-demo.com/fast/1.3.0.apk', '2026-11-05', '提供轻量安装包。')
+        seedVersion('1.3.0', 'https://download.play-demo.com/fast/1.3.0.apk', '2026-11-05', '提供轻量安装包。')
       ]),
       seedPackage('PK1005', 'iOS 原生包', 'ios-native', '', [
-        seedVersion('1.0.0', '10000', 'https://download.play-demo.com/ios/1.0.0.ipa', '2026-11-11', '首个版本，待发布。', true)
+        seedVersion('1.0.0', 'https://download.play-demo.com/ios/1.0.0.ipa', '2026-11-11', '首个版本，待发布。', true)
       ])
     ];
   }
@@ -103,11 +102,9 @@
   }
   function applyVersion(pkg, previous, values) {
     if (!VERSION.test(values.version)) throw new Error('版本号请输入三段数字，例如 2.5.0；每段请勿补零。');
-    if (!BUILD.test(values.build)) throw new Error('Build 请输入 1 至 10 位的正整数。');
     var original = pkg.versions.find(function (item) { return item.version === previous; });
     if (previous && (!original || original.status !== 'draft')) throw new Error('只能编辑尚未发布的版本草稿。');
     if (pkg.versions.some(function (item) { return item !== original && item.version === values.version; })) throw new Error('该版本号已经存在。');
-    if (pkg.versions.some(function (item) { return item !== original && String(item.build) === values.build; })) throw new Error('该 Build 已存在，请使用不同的编号。');
     var address;
     try { address = new URL(values.downloadUrl); } catch (error) { /* The field error below covers malformed URLs. */ }
     if (!address || address.protocol !== 'https:' || address.username || address.password || values.downloadUrl.length > 500) {
@@ -116,22 +113,25 @@
     var name = values.fileName || fileNameFromUrl(address);
     if (name.length > 120 || /[\\/\x00-\x1f\x7f]/.test(name)) throw new Error('文件名称不能包含斜杠或控制字符。');
     if (values.notes.length > 500) throw new Error('更新说明最多 500 个字符。');
-    var version = {
-      version: values.version, build: values.build, url: address.href, fileName: name, size: '',
+    var version = Object.assign({}, original, {
+      version: values.version, url: address.href, fileName: name, size: '',
       status: 'draft', createdAt: original ? original.createdAt : date(), publishedAt: '', notes: values.notes
-    };
+    });
     if (original) pkg.versions[pkg.versions.indexOf(original)] = version;
     else pkg.versions.unshift(version);
     pkg.updatedAt = date();
     return version;
   }
+  function validatePublication(pkg, draft) {
+    var current = published(pkg, pkg.currentVersion);
+    if (current && compareVersions(draft.version, current.version) <= 0) {
+      throw new Error('新版本号必须高于当前发布版本。');
+    }
+  }
   function publishVersion(pkg, versionNumber) {
     var draft = pkg.versions.find(function (item) { return item.version === versionNumber && item.status === 'draft'; });
     if (!draft) throw new Error('此版本已不在草稿中，请重新打开版本列表。');
-    var current = published(pkg, pkg.currentVersion);
-    if (current && (compareVersions(draft.version, current.version) <= 0 || Number(draft.build) <= Number(current.build))) {
-      throw new Error('版本号和 Build 都必须高于当前发布版本。');
-    }
+    validatePublication(pkg, draft);
     draft.status = 'published';
     draft.publishedAt = date();
     pkg.status = 'published';
@@ -161,7 +161,7 @@
       target.hidden = !message;
     }
     function link(action, label, id) {
-      return '<button class="ap-link" type="button" data-ap-action="' + action + '" data-ref="' + escape(id) + '">' + label + '</button>';
+      return '<button class="ap-link' + (action === 'update-version' ? ' ap-update' : '') + '" type="button" data-ap-action="' + action + '" data-ref="' + escape(id) + '">' + label + '</button>';
     }
     function pill(message, extra) { return '<span class="ap-tag' + (extra || '') + '">' + escape(message) + '</span>'; }
     function render() {
@@ -174,12 +174,13 @@
       page = Math.min(page, total);
       rows.innerHTML = found.slice((page - 1) * pageSize, page * pageSize).map(function (pkg) {
         var release = published(pkg, pkg.currentVersion);
-        var minimum = needsBuild(pkg) ? (pkg.minCompatibleVersion ? pill(pkg.minCompatibleVersion, ' is-minimum ap-code') : '未设置') : '不适用';
-        var actions = link('edit', '编辑名称', pkg.id) + link('versions', '版本管理', pkg.id);
-        if (needsBuild(pkg) && release) actions += link('minimum', '设置最低版本', pkg.id);
+        var minimum = requiresChannelPackaging(pkg) ? (pkg.minCompatibleVersion ? pill(pkg.minCompatibleVersion, ' is-minimum ap-code') : '未设置') : '不适用';
+        var actions = link('update-version', release ? '更新版本' : (pkg.versions.length ? '继续首发' : '新增版本'), pkg.id) +
+          link('versions', '版本管理', pkg.id) + link('edit', '编辑名称', pkg.id);
+        if (requiresChannelPackaging(pkg) && release) actions += link('minimum', '设置最低版本', pkg.id);
         return '<tr><td><strong>' + escape(pkg.name) + '</strong><span class="ap-sub ap-code">' + escape(pkg.id) + '</span></td>' +
           '<td>' + escape(typeLabels[pkg.type] || pkg.type) + '<span class="ap-sub">' + escape(pkg.platform) + '</span></td>' +
-          '<td>' + (release ? '<strong class="ap-code">' + escape(release.version) + '</strong><span class="ap-sub">Build ' + escape(release.build) + '</span>' : '<span class="ap-muted">尚未发布</span>') + '</td>' +
+          '<td>' + (release ? '<strong class="ap-code">' + escape(release.version) + '</strong>' : '<span class="ap-muted">尚未发布</span>') + '</td>' +
           '<td>' + minimum + '</td><td>' + (release ? pill('已发布', ' is-live') : pill('未发布')) + '</td>' +
           '<td class="ap-code">' + escape(pkg.updatedAt || '—') + '</td><td><div class="ap-actions">' + actions + '</div></td></tr>';
       }).join('') || '<tr><td class="ap-empty" colspan="7">没有符合条件的母包，请调整筛选条件。</td></tr>';
@@ -204,7 +205,7 @@
     }
     function lookup(id) { return current.packages.find(function (pkg) { return pkg.id === id; }); }
     function begin(pkg, trigger) {
-      active = {raw: current.raw, packageId: pkg ? pkg.id : '', version: ''};
+      active = {raw: current.raw, packageId: pkg ? pkg.id : '', version: '', fromList: false, pendingRelease: null};
       if (!dialog.open) origin = trigger;
     }
     function show(panel, title, pkg, focus) {
@@ -240,11 +241,13 @@
       show('package', pkg ? '编辑包名称' : '新增包', pkg, packageForm.elements.name);
     }
     function openVersions(pkg, message) {
+      active.fromList = false;
+      active.pendingRelease = null;
       versionRows.innerHTML = pkg.versions.slice().sort(function (a, b) { return compareVersions(b.version, a.version); }).map(function (item) {
         var finished = item.status === 'published';
         var meta = item.fileName ? '<span class="ap-break">' + escape(item.fileName) + '</span>' : '—';
         if (item.url) meta += '<details class="ap-address"><summary>查看地址</summary><code>' + escape(item.url) + '</code></details>';
-        return '<tr><td class="ap-code"><strong>' + escape(item.version) + '</strong><span class="ap-sub">Build ' + escape(item.build) + '</span></td><td>' + meta + '</td>' +
+        return '<tr><td class="ap-code"><strong>' + escape(item.version) + '</strong></td><td>' + meta + '</td>' +
           '<td class="ap-break">' + escape(item.notes || '—') + '</td><td>' + (finished ? pill(item.version === pkg.currentVersion ? '当前版本' : '已发布', ' is-live') : pill('草稿')) + '</td>' +
           '<td class="ap-code">' + escape(item.publishedAt || '—') + '</td><td>' + (finished ? '—' : '<div class="ap-actions">' + link('edit-version', '编辑', item.version) + link('publish', '发布', item.version) + '</div>') + '</td></tr>';
       }).join('') || '<tr><td class="ap-empty" colspan="6">尚无版本，新增版本后可保存草稿或发布。</td></tr>';
@@ -255,22 +258,28 @@
       var item = pkg.versions.find(function (entry) { return entry.version === versionNumber && entry.status === 'draft'; });
       if (versionNumber && !item) return;
       active.version = item ? versionNumber : '';
+      active.pendingRelease = null;
       versionForm.reset();
       versionForm.elements.version.value = item ? item.version : '';
-      versionForm.elements.build.value = item ? item.build : '';
       versionForm.elements.fileName.value = item ? item.fileName || '' : '';
       versionForm.elements.downloadUrl.value = item ? item.url || '' : '';
       versionForm.elements.notes.value = item ? item.notes || '' : '';
       get('ap-file-label').textContent = pkg.platform === 'PWA' ? '入口名称' : '安装文件名称';
       get('ap-url-label').textContent = pkg.platform === 'PWA' ? '入口地址' : '安装文件地址';
-      show('version', item ? '编辑版本草稿' : '新增版本', pkg, versionForm.elements.version);
+      var release = published(pkg, pkg.currentVersion);
+      get('ap-version-current').textContent = release ? '当前发布版本：' + release.version : '当前尚未发布版本。';
+      showVersionForm(pkg, versionForm.elements.version);
     }
-    function openPublish(pkg, versionNumber) {
-      var item = pkg.versions.find(function (entry) { return entry.version === versionNumber && entry.status === 'draft'; });
-      if (!item) return;
-      active.version = item.version;
-      get('ap-publish-summary').textContent = '发布 ' + item.version + '（Build ' + item.build + '）后，B 端' + (needsBuild(pkg) ? '将使用此版本进行后续打包。' : '可使用此版本。');
-      get('ap-publish-minimum').textContent = '最低兼容版本维持：' + (needsBuild(pkg) ? pkg.minCompatibleVersion || '未设置' : '不适用') + '。';
+    function showVersionForm(pkg, focus) {
+      show('version', active.version ? '编辑版本草稿' : (pkg.currentVersion ? '更新版本' : '新增版本'), pkg, focus);
+    }
+    function openPublish(pkg, item, pendingRelease) {
+      validatePublication(pkg, item);
+      active.pendingRelease = pendingRelease || null;
+      if (!pendingRelease) active.version = item.version;
+      get('ap-publish-summary').textContent = '发布 ' + item.version + ' 后，B 端' + (requiresChannelPackaging(pkg) ? '将使用此版本进行后续打包。' : '可使用此版本。');
+      get('ap-publish-minimum').textContent = '最低兼容版本维持：' + (requiresChannelPackaging(pkg) ? pkg.minCompatibleVersion || '未设置' : '不适用') + '。';
+      get('ap-cancel-publish').textContent = pendingRelease ? '返回编辑' : '取消';
       show('publish', '确认发布版本', pkg, publishForm.querySelector('[type="submit"]'));
     }
     function openMinimum(pkg, trigger) {
@@ -290,7 +299,7 @@
         event.preventDefault();
         if (!active) return;
         say('ap-dialog-error', '');
-        try { submit(); } catch (error) { say('ap-dialog-error', error.message || '保存未成功，请重试。'); }
+        try { submit(event); } catch (error) { say('ap-dialog-error', error.message || '保存未成功，请重试。'); }
       });
     }
     bindSave(packageForm, function () {
@@ -299,14 +308,27 @@
       if (creating) { active.packageId = pkg.id; openVersions(pkg, '包已新增，发布第一个版本后可供 B 端使用。'); }
       else { dialog.close(); announce('包名称已保存。'); }
     });
-    bindSave(versionForm, function () {
+    bindSave(versionForm, function (event) {
       var values = inputValues(versionForm);
+      if (event.submitter === get('ap-review-release')) {
+        var pkg = lookup(active.packageId);
+        if (!pkg) throw new Error('此包已不存在，请关闭窗口后重试。');
+        var candidate = Object.assign({}, pkg, {versions: pkg.versions.slice()});
+        var item = applyVersion(candidate, active.version, values);
+        openPublish(pkg, item, values);
+        return;
+      }
       save(function (items, pkg) { applyVersion(pkg, active.version, values); });
-      openVersions(lookup(active.packageId), '版本草稿已保存。');
+      openVersions(lookup(active.packageId), '版本草稿已保存。要更新当前版本，请在草稿所在行点击「发布」。');
     });
     bindSave(publishForm, function () {
-      save(function (items, pkg) { publishVersion(pkg, active.version); });
-      openVersions(lookup(active.packageId), '版本 ' + active.version + ' 已发布。');
+      var version = save(function (items, pkg) {
+        var pending = active.pendingRelease;
+        var version = pending ? applyVersion(pkg, active.version, pending).version : active.version;
+        publishVersion(pkg, version);
+        return version;
+      });
+      openVersions(lookup(active.packageId), '版本 ' + version + ' 已发布。');
     });
     bindSave(minimumForm, function () {
       var value = get('ap-minimum-select').value;
@@ -332,11 +354,30 @@
       else if (action === 'close') dialog.close();
       else if (pkg) {
         if (action === 'edit') openPackage(pkg, target);
+        else if (action === 'update-version') {
+          begin(pkg, target);
+          active.fromList = true;
+          var firstDraft = !pkg.currentVersion && pkg.versions.find(function (item) { return item.status === 'draft'; });
+          openVersion(pkg, firstDraft ? firstDraft.version : '');
+        }
         else if (action === 'versions') { begin(pkg, target); openVersions(pkg); }
         else if (action === 'minimum') openMinimum(pkg, target);
         else if (action === 'new-version' || action === 'edit-version') openVersion(pkg, ref || '');
-        else if (action === 'back-versions') openVersions(pkg);
-        else if (action === 'publish') openPublish(pkg, ref);
+        else if (action === 'cancel-version') {
+          if (active.fromList) dialog.close();
+          else openVersions(pkg);
+        }
+        else if (action === 'cancel-publish') {
+          if (active.pendingRelease) {
+            active.pendingRelease = null;
+            showVersionForm(pkg, get('ap-review-release'));
+          } else openVersions(pkg);
+        }
+        else if (action === 'publish') {
+          var item = pkg.versions.find(function (entry) { return entry.version === ref && entry.status === 'draft'; });
+          if (!item) return;
+          try { openPublish(pkg, item); } catch (error) { say('ap-dialog-error', error.message); }
+        }
       }
     });
     window.addEventListener('storage', function (event) { if (event.key === STORAGE_KEY || event.key === null) load(); });
